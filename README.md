@@ -1,7 +1,5 @@
-# bluray-alac-mp4
-Extract Blu-ray audio into ALAC tracks in MP4 containers with bit-perfect quality
-
 # Blu-ray Audio Extraction to ALAC Tracks in MP4 Containers
+Extract Blu-ray audio into ALAC tracks in MP4 containers with bit-perfect quality
 
 This guide explains how to extract audio from a Blu-ray Disc, split it into individual tracks, encode them in Apple Lossless (ALAC), and remux the resulting files into standard MP4 containers.
 
