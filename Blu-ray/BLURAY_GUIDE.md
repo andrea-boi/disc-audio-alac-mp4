@@ -8,22 +8,47 @@ The source can be either a Blu-ray ISO image or a Blu-ray folder structure (BDMV
 
 You will need:
 
-- **FFmpeg** – to read, split and encode the audio.
+- **FFmpeg built with `libbluray` support** – to open Blu-ray playlists, read the selected audio stream, split and encode the audio.
 - **GPAC / MP4Box** – to remux the resulting files and set the MP4 brands.
 - **A Blu-ray analysis tool** – to inspect the disc structure and identify the correct playlist, audio stream and timing information.
 
-Install FFmpeg and GPAC with Homebrew:
+### Install FFmpeg with Blu-ray support on macOS
+
+The standard Homebrew Core formula for `ffmpeg` does not currently enable `libbluray`. Installing `libbluray` separately alongside that formula is not sufficient: FFmpeg itself must be built with the library enabled.
+
+Use the third-party `homebrew-ffmpeg` tap, which provides an option to compile FFmpeg with `libbluray`:
 
 ```bash
-brew install ffmpeg
+brew tap homebrew-ffmpeg/ffmpeg
+brew install homebrew-ffmpeg/ffmpeg/ffmpeg --with-libbluray
 brew install gpac
 ```
 
-Check that both tools are available:
+If you already installed FFmpeg from Homebrew Core, uninstall that formula before installing the tap version:
 
 ```bash
-ffmpeg -version
-MP4Box -version
+brew uninstall ffmpeg
+```
+
+The tap formula installs `libbluray` as a dependency when the option is enabled and configures FFmpeg to use it. You do not need to install `libbluray` separately.
+
+Verify that the installed FFmpeg exposes the Blu-ray protocol:
+
+```bash
+ffmpeg -protocols | grep -i bluray
+```
+
+The output must include `bluray`. You can also inspect the protocol options with:
+
+```bash
+ffmpeg -h protocol=bluray
+```
+
+If the protocol is not listed, do not continue with a `bluray:` input. Check that the tap version of FFmpeg is the one being run:
+
+```bash
+which ffmpeg
+ffmpeg -buildconf
 ```
 
 ### Blu-ray analysis tools
@@ -64,7 +89,15 @@ Make sure the timecodes refer to the correct playlist and audio programme. A Blu
 
 BDInfo-style reports help identify the disc structure, but the musical track boundaries may still need to be determined from playlist, chapter or other reliable disc information.
 
-**Important:** The input used by FFmpeg must represent the complete selected playlist in the correct playback order. A playlist may reference multiple M2TS clips. Do not use one individual M2TS clip as the source for the whole album unless you have confirmed that it contains the complete programme. If the selected playlist spans multiple clips, use an input method that presents the complete playlist as one continuous programme.
+**Important:** The input used by FFmpeg must represent the complete selected playlist in the correct playback order. With FFmpeg compiled with `libbluray`, you can open a mounted Blu-ray disc or BDMV folder through the `bluray:` protocol and specify the playlist number. For example:
+
+```bash
+ffmpeg -playlist 00001 -i "bluray:/path/to/mounted_disc" -map 0:a:0 -f null -
+```
+
+Replace `00001` with the actual playlist number (the numeric part of the `.mpls` filename) and use the path to the mounted disc root, which contains the `BDMV` folder. For an ISO image, mount it in macOS first and use its mounted volume path. Confirm that FFmpeg opens the intended playlist and identifies the expected audio stream before using it for extraction.
+
+A playlist may reference multiple M2TS clips. The `bluray:` input lets FFmpeg read the playlist as a continuous programme; do not use one individual M2TS clip as the source for the whole album unless you have confirmed that it contains the complete programme.
 
 Exact timecodes do not by themselves guarantee sample-exact cuts. Verify the resulting durations and listen to the beginning and end of every track, especially at transitions.
 
@@ -72,13 +105,13 @@ Exact timecodes do not by themselves guarantee sample-exact cuts. Verify the res
 
 **Do not create a full-album ALAC file as an intermediate step.** Each individual track must be read from the original selected Blu-ray source and encoded to ALAC once.
 
-First, inspect the input and identify the correct audio stream. For example:
+First, inspect the selected playlist and identify the correct audio stream. For a mounted Blu-ray disc or BDMV folder, use the `bluray:` protocol and the playlist number:
 
 ```bash
-ffmpeg -i "/path/to/selected_playlist_source"
+ffmpeg -playlist 00001 -i "bluray:/path/to/mounted_disc"
 ```
 
-For a BDMV source, the input must expose the complete selected playlist, not simply an arbitrary file from the STREAM folder. Confirm the correct input method and stream mapping before proceeding.
+Replace the example playlist number and path with the actual values. Confirm that FFmpeg lists the expected audio streams. Do not assume that `0:a:0` is the desired stream; select the stream identified during disc analysis.
 
 Use the following command as a template for each track:
 
