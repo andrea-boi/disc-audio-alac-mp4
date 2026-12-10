@@ -201,17 +201,68 @@ This changes the filename extension, not the audio data or MP4 container structu
 
 Do not rename the files before running MP4Box.
 
-**7. Final Verification**
+## 7. Final Verification
+
 Check all resulting files to ensure that:
-* All tracks are present, corresponding to the original Blu-ray track listing or chapter structure.
-* The audio codec is ALAC (Apple Lossless).
-* The original sample rate and bit depth are preserved.
-* All track durations match the supplied timecodes.
-* Playback is correctly recognised as MP4 container with ALAC audio.
-* The MP4 container has the following exact brand configuration:
-    * major_brand: isom
-    * compatible_brands: isomiso2mp41
-You can verify the major brand and compatible brands using LosslessCut by opening the file and inspecting or editing its Metadata.
+
+- All tracks are present, corresponding to the original Blu-ray track listing or chapter structure.
+- The audio codec is ALAC (Apple Lossless).
+- The original sample rate and bit depth are preserved.
+- All track durations match the supplied timecodes.
+- Playback is correctly recognised as MP4 container with ALAC audio.
+- The MP4 container has the following exact brand configuration:
+  - `major_brand: isom`
+  - `compatible_brands: isomiso2mp41`
+
+You can verify the major brand and compatible brands using **LosslessCut** by opening the file and inspecting or editing its Metadata.
+
+## 8. LosslessCut – Trimming Audio Without Re-encoding
+
+If you need to remove a few seconds from the beginning or end of a track, you can use **LosslessCut**:
+
+https://github.com/mifi/lossless-cut
+
+LosslessCut allows you to trim media without re-encoding the audio, preserving the original ALAC audio stream and its sound quality.
+
+**Important:** Use LosslessCut in lossless mode and make sure that audio streams are not re-encoded. Since lossless cutting operates on packet boundaries, the actual cut position may be constrained by the audio packet structure. Always verify the resulting duration and playback after trimming.
+
+9. Using AI to Generate a Complete Processing Script
+
+Instead of writing and executing separate commands for every track, you can use an AI assistant to generate a single shell script that processes the entire album automatically.
+
+The script should perform the following operations for every track:
+
+Read the original Blu-ray audio source.
+
+Extract the selected audio stream.
+
+Split the audio using the exact start timecodes and durations supplied from the correct Blu-ray playlist.
+
+Encode each resulting track in Apple Lossless (ALAC), where required.
+
+Save each track as an MP4 file.
+
+Use MP4Box to remux each file with the required MP4 brand configuration:
+
+major_brand: isom
+
+compatible_brands: isomiso2mp41
+
+Save the remuxed files with a temporary _remuxed.mp4 suffix.
+
+The script must not perform any additional audio conversion or re-encoding after the ALAC tracks have been created. MP4Box must only remux the existing audio stream.
+
+Important: Final filename extension
+
+The script must leave the remuxed files with the .mp4 extension.
+
+The final step must be performed manually in Finder: rename each resulting file from .mp4 to .m4a. This is only a filename extension change; it does not modify the audio or the container.
+
+AI instructions
+
+Copy the following prompt into your preferred AI assistant. Provide the source path, audio stream information, output folder and exact track timecodes when requested.
+
+The AI should generate one complete, ready-to-run shell script rather than separate commands for individual tracks. It must not invent missing information or approximate timecodes.
 
 ## Summary
 
