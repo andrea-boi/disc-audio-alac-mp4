@@ -226,7 +226,7 @@ LosslessCut allows you to trim media without re-encoding the audio, preserving t
 
 **Important:** Use LosslessCut in lossless mode and make sure that audio streams are not re-encoded. Since lossless cutting operates on packet boundaries, the actual cut position may be constrained by the audio packet structure. Always verify the resulting duration and playback after trimming.
 
-9. Using AI to Generate a Complete Processing Script
+## 9. Using AI to Generate a Complete Processing Script ##
 
 Instead of writing and executing separate commands for every track, you can use an AI assistant to generate a single shell script that processes the entire album automatically.
 
