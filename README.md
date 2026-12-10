@@ -9,7 +9,7 @@ The goal is to preserve the original audio content and quality while creating in
 This project supports two separate workflows:
 
 ### Blu-ray
-Supports Blu-ray ISO images and BDMV folder structures. The workflow uses Blu-ray playlists (MPLS) and their associated audio streams to identify the correct source and exact track boundaries.
+Supports Blu-ray ISO images and BDMV folder structures. FFmpeg uses `libbluray` support to access Blu-ray playlists (MPLS) and their associated audio streams, helping identify the correct source and exact track boundaries.
 
 See [Blu-ray Guide](Blu-ray/BLURAY_GUIDE.md).
 
@@ -23,6 +23,7 @@ See [DVD Guide](DVD-A/DVD_GUIDE.md).
 Both workflows use:
 
 - **FFmpeg** for audio extraction, track splitting and ALAC encoding.
+- **libbluray** for Blu-ray playlist access through FFmpeg (Blu-ray workflow only).
 - **MP4Box (GPAC)** for remuxing the resulting audio files into MP4 containers without re-encoding.
 
 The required MP4 brand configuration is:
