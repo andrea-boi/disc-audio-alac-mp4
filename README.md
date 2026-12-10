@@ -31,7 +31,7 @@ The required MP4 brand configuration is:
 - `major_brand: isom`
 - `compatible_brands: isomiso2mp41`
 
-When the original audio codec is different from ALAC, the audio must be decoded and encoded into ALAC. This is a lossless conversion that preserves the decoded PCM audio samples without loss of audio quality.
+DVD and Blu-ray audio is stored in its original disc codec, not ALAC, so it must be decoded and encoded into ALAC. This is a lossless conversion that preserves the decoded PCM audio samples without loss of audio quality.
 Each track must be split using the exact start timecodes and durations supplied from the correct Blu-ray playlist or DVD chapter structure.
 Once the ALAC tracks have been created, no further audio conversion or re-encoding is permitted. MP4Box must only remux the existing ALAC audio stream into the MP4 container.
 The resulting files must retain the .mp4 extension until the remuxing process is complete. They can then be manually renamed to .m4a in Finder. This is only a filename extension change and does not modify the audio or container
