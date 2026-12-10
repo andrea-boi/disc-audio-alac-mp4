@@ -1,0 +1,36 @@
+# Disc Audio to ALAC in MP4
+
+This project provides workflows for extracting audio from Blu-ray Discs and DVDs, splitting complete albums, concerts or live recordings into individual tracks, encoding them in Apple Lossless (ALAC), and remuxing the resulting files into standard MP4 containers.
+
+The goal is to preserve the original audio content and quality while creating individual ALAC tracks with accurate durations and metadata.
+
+## Supported Disc Formats
+
+This project supports two separate workflows:
+
+### Blu-ray
+Supports Blu-ray ISO images and BDMV folder structures. The workflow uses Blu-ray playlists (MPLS) and their associated audio streams to identify the correct source and exact track boundaries.
+
+See [Blu-ray Guide](Blu-ray/BLURAY_GUIDE.md).
+
+### DVD
+Supports DVD ISO images and VIDEO_TS folder structures. The workflow uses DVD titles, IFO information and chapter boundaries to identify the correct audio source and track divisions.
+
+See [DVD Guide](DVD/DVD_GUIDE.md).
+
+## Audio Processing
+
+Both workflows use:
+
+- **FFmpeg** for audio extraction, track splitting and ALAC encoding.
+- **MP4Box (GPAC)** for remuxing the resulting audio files into MP4 containers without re-encoding.
+
+The required MP4 brand configuration is:
+
+- `major_brand: isom`
+- `compatible_brands: isomiso2mp41`
+
+When the original audio codec is different from ALAC, the audio must be decoded and encoded into ALAC. This is a lossless conversion that preserves the decoded PCM audio samples without loss of audio quality.
+Each track must be split using the exact start timecodes and durations supplied from the correct Blu-ray playlist or DVD chapter structure.
+Once the ALAC tracks have been created, no further audio conversion or re-encoding is permitted. MP4Box must only remux the existing ALAC audio stream into the MP4 container.
+The resulting files must retain the .mp4 extension until the remuxing process is complete. They can then be manually renamed to .m4a in Finder. This is only a filename extension change and does not modify the audio or container
