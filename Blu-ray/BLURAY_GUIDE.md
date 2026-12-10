@@ -61,19 +61,31 @@ Install the library with Homebrew:
 brew install libaacs
 ```
 
-The [FindVUK Online Database](http://fvonline-db.bplaced.net/) provides a community-maintained `KEYDB.cfg` database. Download the database from the site, extract the archive, and place the file named exactly `KEYDB.cfg` in the standard macOS libaacs configuration directory:
+The [FindVUK Online Database](https://fvonline-db.bplaced.net/) provides a community-maintained `KEYDB.cfg` database. Download the database from the FindVUK website and extract the downloaded archive if necessary.
 
-```bash
-mkdir -p ~/.config/aacs
-```
-
-Copy `KEYDB.cfg` into:
+On macOS, the location specified by FindVUK for the AACS key database is:
 
 ```text
-~/.config/aacs/KEYDB.cfg
+~/Library/Preferences/aacs/keydb.cfg
 ```
 
-The database may not contain keys for every disc, and availability can vary. Updating the database may help when a disc is not present in the current copy. AACS support also depends on the installed libraries and the disc; this step does not guarantee that every protected disc can be read.
+Create the directory if it does not already exist:
+
+```bash
+mkdir -p ~/Library/Preferences/aacs
+```
+
+Then copy the downloaded database file into that directory, using the filename `keydb.cfg` (lowercase). For example, if the file is in your Downloads folder:
+
+```bash
+cp ~/Downloads/KEYDB.cfg ~/Library/Preferences/aacs/keydb.cfg
+```
+
+Adjust the source path if the downloaded file is in a different location.
+
+The database is intended for standard Blu-ray discs using AACS 1.0, including Pure Audio Blu-ray discs and Blu-ray movies with high-resolution audio. It does **not** support UHD 4K Blu-ray discs protected with AACS 2.0.
+
+The database may not contain keys for every standard Blu-ray disc, and availability can vary. This step does not guarantee that every protected disc can be read. AACS support also depends on the installed libraries and the disc.
 
 Use these components only with discs and content you are legally entitled to access, and comply with the laws applicable in your country.
 
