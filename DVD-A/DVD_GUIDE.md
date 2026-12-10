@@ -6,21 +6,23 @@ The objective is to preserve the original audio content and quality while creati
 
 ## 1. Requirements
 
-The following tools are required on macOS:
+The following tools are used on macOS:
 
 - **FFmpeg** – audio extraction, splitting and ALAC encoding.
 - **MP4Box (GPAC)** – remuxing audio files into MP4 containers.
 - **MakeMKV** – identifying and extracting the correct DVD title when necessary.
 - **MediaInfo** – inspecting audio streams, codecs, sample rates and bit depths.
+- **libdvdcss (optional)** – CSS decryption support for compatible software that uses the libdvdread/libdvdcss libraries.
 
-Install FFmpeg and GPAC using Homebrew:
+Install FFmpeg, GPAC and (if needed) libdvdcss using Homebrew:
 
 ```bash
 brew install ffmpeg
 brew install gpac
+brew install libdvdcss
 ```
 
-Check that the tools are available:
+Check that the main tools are available:
 
 ```bash
 ffmpeg -version
@@ -28,6 +30,14 @@ MP4Box -version
 ```
 
 MakeMKV and MediaInfo can be installed separately using their official macOS installers.
+
+### About DVD copy protection (CSS)
+
+Some commercial DVDs use Content Scramble System (CSS) encryption. `libdvdcss` is a library used by compatible DVD-reading software to access CSS-protected DVD content. Installing it may be necessary for applications that rely on `libdvdread`/`libdvdcss`, but it does not add a universal DVD decryption feature to every application.
+
+In particular, installing `libdvdcss` does not guarantee that FFmpeg can open and decrypt a protected DVD directly. The result depends on how the application was built and which DVD-reading libraries it uses. MakeMKV can be used as the DVD title extraction step described below; verify that the selected title and audio stream are accessible before continuing.
+
+`libdvdcss` addresses CSS only. It does not remove every possible DVD restriction or protection. Use these tools only with discs and content you are legally entitled to access, and comply with the laws applicable in your country.
 
 ## 2. DVD Source Structure
 
