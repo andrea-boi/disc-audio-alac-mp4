@@ -4,6 +4,8 @@ This project provides workflows for extracting audio from Blu-ray Discs and DVDs
 
 The goal is to preserve the original audio content and quality while creating individual ALAC tracks with accurate durations and metadata.
 
+**Audio format scope:** The workflows described in this project are intended for stereo audio. Multichannel formats, including Dolby Atmos, have not been tested and are outside the scope of the documented procedure. For Dolby Atmos or other multichannel formats, preserving the original audio stream instead of converting it to ALAC may be appropriate, but that requires a separate workflow and verification of container and playback compatibility.
+
 ## Supported Disc Formats
 
 This project supports two separate workflows:
