@@ -12,6 +12,20 @@ You will need:
 - **GPAC / MP4Box** – to remux the resulting files and set the MP4 brands.
 - **A Blu-ray analysis tool** – to inspect the disc structure and identify the correct playlist, audio stream and timing information.
 
+### Install Homebrew (if it is not already installed)
+
+Homebrew is the package manager used in the commands below. If it is not installed on your Mac, install it using the official installer:
+
+```bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+```
+
+At the end of the installation, follow the **Next steps** displayed by the installer to add Homebrew to your shell's `PATH`. The required command differs between Apple Silicon and Intel Macs. Then open a new Terminal window (or apply the commands shown by the installer) and verify the installation:
+
+```bash
+brew --version
+```
+
 ### Install FFmpeg with Blu-ray support on macOS
 
 The standard Homebrew Core formula for `ffmpeg` does not currently enable `libbluray`. Installing `libbluray` separately alongside that formula is not sufficient: FFmpeg itself must be built with the library enabled.
