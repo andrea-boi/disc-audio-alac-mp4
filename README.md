@@ -258,11 +258,37 @@ The script must leave the remuxed files with the .mp4 extension.
 
 The final step must be performed manually in Finder: rename each resulting file from .mp4 to .m4a. This is only a filename extension change; it does not modify the audio or the container.
 
-## AI instructions ##
+## AI Instructions ##
 
-Copy the following prompt into your preferred AI assistant. Provide the source path, audio stream information, output folder and exact track timecodes when requested.
+Use ChatGPT or another AI assistant to generate the complete processing commands directly in the conversation.
 
-The AI should generate one complete, ready-to-run shell script rather than separate commands for individual tracks. It must not invent missing information or approximate timecodes.
+Provide the AI with:
+
+- The URL of this GitHub repository.
+- The local path to the Blu-ray ISO image or BDMV folder.
+- The selected playlist and audio stream information.
+- The output folder.
+- The actual track titles.
+- The exact start timecodes and durations for every track.
+
+Ask the AI to generate **one complete, ready-to-run sequence of Terminal commands**, containing all the necessary FFmpeg and MP4Box operations.
+
+The AI must:
+
+- Provide all commands directly in the conversation, in a single copyable code block.
+- Not create or require a Python (`.py`) file, shell script or other external file.
+- Allow the user to copy the entire code block and paste it directly into macOS Terminal.
+- Automate extraction, splitting, ALAC encoding and MP4Box remuxing for all tracks.
+- Apply the required MP4 brands: `major_brand: isom` and `compatible_brands: isomiso2mp41`.
+- Preserve the original audio content and use the exact supplied timecodes.
+- Avoid any additional audio conversion or re-encoding after the ALAC tracks have been created.
+- Include error handling and stop if a command fails.
+- Never invent missing information or silently select an alternative playlist or audio stream.
+- Leave the final files with the `.mp4` extension.
+
+The AI must also explain how to execute the commands and verify the resulting files.
+
+**Important:** The final `.mp4` to `.m4a` extension change must be performed manually in Finder. No further conversion or remuxing is required.
 
 ## Summary
 
