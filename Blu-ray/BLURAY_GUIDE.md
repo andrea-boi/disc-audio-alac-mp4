@@ -51,6 +51,32 @@ which ffmpeg
 ffmpeg -buildconf
 ```
 
+### Optional: AACS keys for encrypted Blu-ray discs
+
+Some commercial Blu-ray discs are protected with AACS encryption. To access AACS-protected content, the system also needs the `libaacs` library and a compatible key database. This is separate from `libbluray`: installing `libbluray` or enabling FFmpeg's `bluray:` protocol does not, by itself, provide AACS decryption.
+
+Install the library with Homebrew:
+
+```bash
+brew install libaacs
+```
+
+The [FindVUK Online Database](http://fvonline-db.bplaced.net/) provides a community-maintained `KEYDB.cfg` database. Download the database from the site, extract the archive, and place the file named exactly `KEYDB.cfg` in the standard macOS libaacs configuration directory:
+
+```bash
+mkdir -p ~/.config/aacs
+```
+
+Copy `KEYDB.cfg` into:
+
+```text
+~/.config/aacs/KEYDB.cfg
+```
+
+The database may not contain keys for every disc, and availability can vary. Updating the database may help when a disc is not present in the current copy. AACS support also depends on the installed libraries and the disc; this step does not guarantee that every protected disc can be read.
+
+Use these components only with discs and content you are legally entitled to access, and comply with the laws applicable in your country.
+
 ### Blu-ray analysis tools
 
 The original [BDInfo](https://github.com/UniqProject/BDInfo) is widely used to inspect Blu-ray discs.
