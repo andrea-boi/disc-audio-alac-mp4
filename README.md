@@ -258,7 +258,7 @@ The script must leave the remuxed files with the .mp4 extension.
 
 The final step must be performed manually in Finder: rename each resulting file from .mp4 to .m4a. This is only a filename extension change; it does not modify the audio or the container.
 
-AI instructions
+## AI instructions ##
 
 Copy the following prompt into your preferred AI assistant. Provide the source path, audio stream information, output folder and exact track timecodes when requested.
 
