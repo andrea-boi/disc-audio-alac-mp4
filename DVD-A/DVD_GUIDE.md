@@ -1,1 +1,197 @@
+# DVD Audio Extraction to ALAC in MP4
 
+This guide explains how to extract audio from a DVD containing a complete album, concert or live recording, split it into individual tracks, encode them in Apple Lossless (ALAC), and remux the resulting files into standard MP4 containers.
+
+The objective is to preserve the original audio content and quality while creating separate ALAC files for each track, using the exact supplied timecodes.
+
+## 1. Requirements
+
+The following tools are required on macOS:
+
+- **FFmpeg** – audio extraction, splitting and ALAC encoding.
+- **MP4Box (GPAC)** – remuxing audio files into MP4 containers.
+- **MakeMKV** – identifying and extracting the correct DVD title when necessary.
+- **MediaInfo** – inspecting audio streams, codecs, sample rates and bit depths.
+
+Install FFmpeg and GPAC using Homebrew:
+
+```bash
+brew install ffmpeg
+brew install gpac
+```
+
+Check that the tools are available:
+
+```bash
+ffmpeg -version
+MP4Box -version
+```
+
+MakeMKV and MediaInfo can be installed separately using their official macOS installers.
+
+## 2. DVD Source Structure
+
+A DVD source can be provided in either of these formats:
+
+- A DVD ISO image.
+- A DVD folder containing the `VIDEO_TS` directory.
+
+A typical DVD folder structure contains:
+
+- `.IFO` files, which contain navigation and title information.
+- `.BUP` files, which are backup copies of IFO files.
+- `.VOB` files, which contain the DVD video, audio and subtitle data.
+
+DVD titles may span multiple VOB files. Do not assume that an individual VOB file represents a complete album or recording.
+
+## 3. Identify the Correct DVD Title
+
+Before extracting audio, identify the DVD title containing the complete album, concert or live recording.
+
+Use MakeMKV to inspect the DVD structure and identify the relevant title, its duration, chapters and available audio streams.
+
+When necessary, extract the selected title to an intermediate MKV file, preserving the original audio stream without re-encoding.
+
+Do not assume that the longest title is automatically the correct one. Compare the available titles, durations and chapter structure with the actual recording.
+
+## 4. Identify the Correct Audio Stream
+
+Inspect the selected DVD title using MediaInfo or FFprobe.
+
+For example:
+
+```bash
+ffprobe -hide_banner -i "DVD_Title.mkv"
+```
+
+Identify the correct audio stream and record:
+
+- Audio stream index.
+- Audio codec (PCM, AC3, DTS or another supported format).
+- Sample rate.
+- Bit depth, when available.
+- Number of channels.
+- Channel layout.
+
+Make sure that the selected stream corresponds to the intended original audio track.
+
+## 5. Determine the Exact Track Timecodes
+
+Identify the beginning and duration of every musical track.
+
+DVD chapter boundaries can provide useful reference points, but they do not necessarily correspond exactly to the beginning and end of individual songs.
+
+Use the correct DVD title and chapter structure, together with the actual recording, to establish the exact track boundaries.
+
+Prepare a complete track list containing:
+
+- Track number.
+- Actual track title.
+- Exact start timecode.
+- Exact duration.
+
+Do not round, estimate or manually adjust the supplied timecodes.
+
+Example format:
+
+| Track | Title | Start timecode | Duration |
+|---|---|---|---|
+| 01 | [Actual Track Title] | HH:MM:SS.mmm | HH:MM:SS.mmm |
+| 02 | [Actual Track Title] | HH:MM:SS.mmm | HH:MM:SS.mmm |
+
+## 6. Extract and Split Audio into ALAC Tracks
+
+Use FFmpeg to extract the selected audio stream and split it into individual tracks according to the exact supplied timecodes.
+
+If the original DVD audio codec is different from ALAC, decode the original audio and encode each resulting track directly into ALAC.
+
+This is a lossless conversion that preserves the decoded PCM audio samples without loss of audio quality.
+
+Preserve the original sample rate, channel configuration and bit depth whenever supported by the source and ALAC encoding.
+
+Avoid unnecessary intermediate audio conversions.
+
+Each resulting track must be saved as an MP4 file containing ALAC audio.
+
+## 7. Remux the ALAC Tracks Using MP4Box
+
+Use MP4Box to remux each resulting audio file into an MP4 container.
+
+The required MP4 brand configuration is:
+
+- `major_brand: isom`
+- `compatible_brands: isomiso2mp41`
+
+Example command:
+
+```bash
+MP4Box -brand isom -ab iso2 -ab mp41 \
+-out "01 - [Actual Track Title]_remuxed.mp4" \
+"01 - [Actual Track Title].mp4"
+```
+
+Repeat this operation for every track.
+
+MP4Box must only remux the existing ALAC audio stream. It must not re-encode or otherwise convert the audio.
+
+## 8. Final Verification
+
+Check all resulting files to ensure that:
+
+- All tracks are present and in the correct order.
+- The audio codec is ALAC (Apple Lossless).
+- The original sample rate and channel configuration are preserved.
+- The original bit depth is preserved whenever supported.
+- All track durations match the supplied timecodes.
+- Playback is correct.
+- The MP4 container has the required brand configuration:
+  - `major_brand: isom`
+  - `compatible_brands: isomiso2mp41`
+
+You can inspect the resulting files using MediaInfo, FFprobe or LosslessCut.
+
+## 9. Final Filename Extension
+
+The remuxed files must retain the `.mp4` extension until the remuxing process is complete.
+
+The final step must be performed manually in Finder: rename each resulting file from `.mp4` to `.m4a`.
+
+This is only a filename extension change. It does not modify the audio or the container.
+
+No further audio conversion, re-encoding or remuxing is required.
+
+## 10. AI Instructions
+
+You can use ChatGPT or another AI assistant to generate all the necessary processing commands for your DVD.
+
+Provide the AI with:
+
+- The URL of this GitHub repository, so it can read and follow the project instructions.
+- The local path to the DVD ISO image or `VIDEO_TS` folder.
+- The selected DVD title and its source file, if already extracted.
+- The selected audio stream information.
+- The output folder.
+- The actual track titles.
+- The exact start timecodes and durations for every track.
+
+Ask the AI to generate one complete, ready-to-run sequence of Terminal commands that processes the entire album automatically.
+
+The AI must provide all commands directly in the conversation, in a single copyable code block. No Python files, shell scripts, external files or downloads should be required.
+
+The commands must:
+
+- Use the correct DVD title and audio stream.
+- Extract and split the audio using the exact supplied timecodes and durations.
+- Encode each resulting track in ALAC, where required.
+- Use MP4Box exclusively to remux each track without audio re-encoding.
+- Apply the required MP4 brand configuration:
+  - `major_brand: isom`
+  - `compatible_brands: isomiso2mp41`
+- Save the remuxed files with a temporary `_remuxed.mp4` suffix.
+- Include error handling and stop if a command fails.
+- Never invent missing information, approximate timecodes or silently select a different title or audio stream.
+- Leave the final files with the `.mp4` extension.
+
+The AI must also provide clear instructions for copying and pasting the commands directly into macOS Terminal and verifying the resulting files.
+
+**Important:** Correct DVD title selection, audio stream identification and exact track timecodes are essential for obtaining the intended results. If any required information is missing, the AI must ask for clarification before generating the commands.
