@@ -201,16 +201,17 @@ This changes the filename extension, not the audio data or MP4 container structu
 
 Do not rename the files before running MP4Box.
 
-## 7. Final verification
-
-Check all resulting files:
-
-- Correct track titles and numbering.
-- ALAC audio codec.
-- Expected sample rate and bit depth.
-- Correct track durations.
-- No missing or duplicated audio at track boundaries.
-- Correct playback and metadata.
+**7. Final Verification**
+Check all resulting files to ensure that:
+* All tracks are present, corresponding to the original Blu-ray track listing or chapter structure.
+* The audio codec is ALAC (Apple Lossless).
+* The original sample rate and bit depth are preserved.
+* All track durations match the supplied timecodes.
+* Playback is correctly recognised as MP4 container with ALAC audio.
+* The MP4 container has the following exact brand configuration:
+    * major_brand: isom
+    * compatible_brands: isomiso2mp41
+You can verify the major brand and compatible brands using LosslessCut by opening the file and inspecting or editing its Metadata.
 
 ## Summary
 
