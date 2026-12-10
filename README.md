@@ -99,7 +99,19 @@ Replace the source path and stream selection with the values appropriate to the 
 
 The output is deliberately saved with an `.mp4` extension.
 
-**Audio quality note:** ALAC is lossless. When the source is LPCM, DTS-HD MA, Dolby TrueHD or another format, FFmpeg decodes the original audio and encodes the decoded audio as ALAC. This preserves the decoded audio without lossy compression, but does not preserve the original encoded Blu-ray bitstream bit-for-bit. If the source is already ALAC, stream copying can preserve that encoded stream without re-encoding.
+### Audio Format Preservation – ALAC Only
+
+All resulting audio tracks must remain in **Apple Lossless (ALAC)** throughout the entire workflow.
+
+Do not convert the extracted or processed tracks into other audio formats, including FLAC, WAV, AIFF or lossy formats such as MP3 or AAC.
+
+**No additional audio conversion or re-encoding must be performed at any stage, including after the final MP4Box remuxing.** The final files must retain their ALAC audio streams exactly as created during the extraction and splitting process.
+
+The final change from `.mp4` to `.m4a` must be a filename extension change only. It must not involve audio conversion, re-encoding or any modification of the audio stream.
+
+The purpose of this workflow is to preserve the original audio content in ALAC while changing only the container branding and filename extension as specified. Any subsequent conversion or re-encoding would defeat this purpose.
+
+When the original Blu-ray audio uses a different codec, it must be decoded and encoded to ALAC as the initial lossless conversion. This preserves the decoded PCM audio samples exactly, maintaining the original Blu-ray sound quality and ensuring that each track is split according to the exact supplied timecodes, without any loss or alteration of audio content.
 
 ## 4. Split the album into individual tracks
 
