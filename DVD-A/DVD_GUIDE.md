@@ -14,6 +14,20 @@ The following tools are used on macOS:
 - **MediaInfo** – inspecting audio streams, codecs, sample rates and bit depths.
 - **libdvdcss (optional)** – CSS decryption support for compatible software that uses the libdvdread/libdvdcss libraries.
 
+### Install Homebrew (if it is not already installed)
+
+Homebrew is the package manager used in the commands below. If it is not installed on your Mac, install it using the official installer:
+
+```bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+```
+
+At the end of the installation, follow the **Next steps** displayed by the installer to add Homebrew to your shell's `PATH`. The required command differs between Apple Silicon and Intel Macs. Then open a new Terminal window (or apply the commands shown by the installer) and verify the installation:
+
+```bash
+brew --version
+```
+
 Install FFmpeg, GPAC and (if needed) libdvdcss using Homebrew:
 
 ```bash
