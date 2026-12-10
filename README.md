@@ -226,39 +226,7 @@ LosslessCut allows you to trim media without re-encoding the audio, preserving t
 
 **Important:** Use LosslessCut in lossless mode and make sure that audio streams are not re-encoded. Since lossless cutting operates on packet boundaries, the actual cut position may be constrained by the audio packet structure. Always verify the resulting duration and playback after trimming.
 
-## 9. Using AI to Generate a Complete Processing Script ##
-
-Instead of writing and executing separate commands for every track, you can use an AI assistant to generate a single shell script that processes the entire album automatically.
-
-The script should perform the following operations for every track:
-
-Read the original Blu-ray audio source.
-
-Extract the selected audio stream.
-
-Split the audio using the exact start timecodes and durations supplied from the correct Blu-ray playlist.
-
-Encode each resulting track in Apple Lossless (ALAC), where required.
-
-Save each track as an MP4 file.
-
-Use MP4Box to remux each file with the required MP4 brand configuration:
-
-major_brand: isom
-
-compatible_brands: isomiso2mp41
-
-Save the remuxed files with a temporary _remuxed.mp4 suffix.
-
-The script must not perform any additional audio conversion or re-encoding after the ALAC tracks have been created. MP4Box must only remux the existing audio stream.
-
-Important: Final filename extension
-
-The script must leave the remuxed files with the .mp4 extension.
-
-The final step must be performed manually in Finder: rename each resulting file from .mp4 to .m4a. This is only a filename extension change; it does not modify the audio or the container.
-
-## AI Instructions ##
+## 9. AI Instructions ##
 
 Use ChatGPT or another AI assistant to generate the complete processing commands directly in the conversation.
 
