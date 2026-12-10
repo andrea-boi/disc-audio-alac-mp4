@@ -16,7 +16,7 @@ See [Blu-ray Guide](Blu-ray/BLURAY_GUIDE.md).
 ### DVD
 Supports DVD ISO images and VIDEO_TS folder structures. The workflow uses DVD titles, IFO information and chapter boundaries to identify the correct audio source and track divisions.
 
-See [DVD Guide](DVD/DVD_GUIDE.md).
+See [DVD Guide](DVD-A/DVD_GUIDE.md).
 
 ## Audio Processing
 
