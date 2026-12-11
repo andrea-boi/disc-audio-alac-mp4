@@ -168,14 +168,19 @@ Replace the example playlist number and path with the actual values. Confirm tha
 Use the following command as a template for each track:
 
 ```bash
-ffmpeg -i "/path/to/selected_playlist_source" \
+ffmpeg -playlist 00001 -i "bluray:/path/to/selected_disc" \
 -ss 00:00:00.000 \
 -t 00:07:22.316 \
 -map 0:a:0 \
 -c:a alac \
+-movflags use_metadata_tags \
+-movie_timescale 1000 \
+-write_btrt 1 \
 -vn \
 "01 - [Actual Track Title].mp4"
 ```
+
+The three muxing options shown above are part of the validated FFmpeg command configuration for this workflow. Keep them together; they were tested as a set, so this guide does not claim that any one of them alone causes the matching result.
 
 Replace the example values with the actual information:
 
@@ -184,6 +189,9 @@ Replace the example values with the actual information:
 - `-t`: the exact track duration.
 - `-map`: the selected audio stream. Do not assume `0:a:0` is correct; use the stream identified during inspection.
 - Output filename: the track number and actual title.
+- `-movflags use_metadata_tags`: write metadata using the `mdta` metadata scheme.
+- `-movie_timescale 1000`: set the MP4 movie-header timescale to 1000.
+- `-write_btrt 1`: write the bitrate box (`btrt`) in the output.
 
 In this command, `-ss` is placed after `-i` so FFmpeg decodes from the input and applies the requested start position during processing. This avoids relying on packet-level stream-copy cuts. It does not remove the need to verify the actual boundaries and resulting files.
 
@@ -220,7 +228,7 @@ After creating and checking the ALAC files, remux each one with MP4Box. This ope
 Use:
 
 ```bash
-MP4Box -brand isom -ab iso2 -ab mp41 \
+MP4Box -brand isom -rb "M4A " -ab iso2 -ab mp41 \
 -out "01 - [Actual Track Title]_remuxed.mp4" \
 "01 - [Actual Track Title].mp4"
 ```
@@ -233,7 +241,7 @@ The required brand settings are:
 - `-ab iso2`
 - `-ab mp41`
 
-**Do not use `-rb "M4A "`.**
+Use `-rb "M4A "` as shown in the validated command. It removes the `M4A ` brand while retaining the explicitly specified `isom`, `iso2` and `mp41` brands.
 
 Keep the output files as `.mp4` at this stage. Do not perform any audio conversion or re-encoding during or after remuxing.
 
@@ -314,7 +322,8 @@ The AI must:
 - Never create an intermediate full-album ALAC file for subsequent splitting.
 - Use the exact supplied start timecodes and durations.
 - Use the correct selected playlist and audio stream; never guess or silently select an alternative.
-- Apply the required MP4 brands: `major_brand: isom` and `compatible_brands: isomiso2mp41`.
+- Apply the validated FFmpeg muxer options together: `-movflags use_metadata_tags`, `-movie_timescale 1000` and `-write_btrt 1`.
+- Apply the MP4Box options: `-brand isom -rb "M4A " -ab iso2 -ab mp41`.
 - Use MP4Box only to remux the already-created ALAC tracks, without audio re-encoding.
 - Include error handling and stop if a command fails.
 - Leave the final files with the `.mp4` extension.
@@ -332,7 +341,7 @@ The AI must also explain how to execute the commands and verify the resulting fi
 3. Determine the exact timecodes and durations for every track.
 4. Create each individual ALAC track directly from the original selected Blu-ray source, encoding it once.
 5. Verify the tracks.
-6. Remux each track with MP4Box using `-brand isom -ab iso2 -ab mp41`.
+6. Remux each track with MP4Box using `-brand isom -rb "M4A " -ab iso2 -ab mp41`.
 7. Manually rename the resulting files from `.mp4` to `.m4a`.
 8. Verify the final audio files.
 
