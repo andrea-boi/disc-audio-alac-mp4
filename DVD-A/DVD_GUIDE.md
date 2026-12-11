@@ -47,11 +47,29 @@ MakeMKV and MediaInfo can be installed separately using their official macOS ins
 
 ### About DVD copy protection (CSS)
 
-Some commercial DVDs use Content Scramble System (CSS) encryption. `libdvdcss` is a library used by compatible DVD-reading software to access CSS-protected DVD content. Installing it may be necessary for applications that rely on `libdvdread`/`libdvdcss`, but it does not add a universal DVD decryption feature to every application.
+Some commercial DVD-Video discs use Content Scramble System (CSS) encryption. `libdvdcss` is a library used by compatible DVD-reading software to access CSS-protected DVD content.
 
-In particular, installing `libdvdcss` does not guarantee that FFmpeg can open and decrypt a protected DVD directly. The result depends on how the application was built and which DVD-reading libraries it uses. MakeMKV can be used as the DVD title extraction step described below; verify that the selected title and audio stream are accessible before continuing.
+Install it with Homebrew if it is not already present:
 
-`libdvdcss` addresses CSS only. It does not remove every possible DVD restriction or protection. Use these tools only with discs and content you are legally entitled to access, and comply with the laws applicable in your country.
+```bash
+brew install libdvdcss
+```
+
+Installing `libdvdcss` does not add a universal DVD decryption feature to every application and does not guarantee that FFmpeg can open and decrypt a protected DVD directly. The result depends on how each application was built and which DVD-reading libraries it uses.
+
+**Recommended procedure for a CSS-protected DVD-Video disc:**
+
+1. Insert the disc and open it with MakeMKV.
+2. Check that MakeMKV can read the disc and display its titles, chapters and audio streams.
+3. Select the title containing the intended recording and extract it to MKV, keeping the original audio stream without re-encoding.
+4. If MakeMKV cannot read the disc, stop and resolve the disc-reading/protection issue before proceeding. Do not assume that installing `libdvdcss` alone will fix it.
+5. Inspect the extracted MKV with FFprobe or MediaInfo, then continue with the audio-stream selection and extraction steps in this guide.
+
+The ability to read a protected disc depends on the application, its build and the protection present on that disc. Verify that the title and audio stream are accessible before continuing.
+
+**DVD-Audio is different:** `libdvdcss` handles CSS; it does not handle CPPM (Content Protection for Prerecorded Media). A DVD-Audio disc containing an `AUDIO_TS` folder and `.AOB` files may require a DVD-Audio-specific extractor with CPPM support. Do not assume that `libdvdcss`, MakeMKV or FFmpeg alone can read or decrypt DVD-Audio content. The VIDEO_TS/MakeMKV procedure in this guide applies to DVD-Video, not automatically to DVD-Audio.
+
+Use these tools only with discs and content you are legally entitled to access, and comply with the laws applicable in your country.
 
 ## 2. DVD Source Structure
 
