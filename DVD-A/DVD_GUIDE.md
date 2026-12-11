@@ -164,7 +164,7 @@ The required MP4 brand configuration is:
 Example command:
 
 ```bash
-MP4Box -brand isom -ab iso2 -ab mp41 \
+MP4Box -brand isom -rb "M4A " -ab iso2 -ab mp41 \
 -out "01 - [Actual Track Title]_remuxed.mp4" \
 "01 - [Actual Track Title].mp4"
 ```
