@@ -6,6 +6,12 @@ The goal is to preserve the original audio content and quality while creating in
 
 **Audio format scope:** The workflows described in this project are intended for stereo audio. Multichannel formats, including Dolby Atmos, have not been tested and are outside the scope of the documented procedure. For Dolby Atmos or other multichannel formats, preserving the original audio stream instead of converting it to ALAC may be appropriate, but that requires a separate workflow and verification of container and playback compatibility.
 
+## Disclaimer and Intended Use
+
+This repository provides documentation, instructions and workflows only. It does not host, distribute or provide links to copyrighted movies, music, disc images, audio files or other protected content.
+
+The tools and procedures described here are intended solely for making a personal private copy of discs that you lawfully own or are otherwise authorized to copy, where permitted by applicable law. You are responsible for ensuring that your use complies with copyright law and any other applicable regulations. No permission to reproduce, distribute or share copyrighted material is granted by this repository.
+
 ## Supported Disc Formats
 
 This project supports two separate workflows:
