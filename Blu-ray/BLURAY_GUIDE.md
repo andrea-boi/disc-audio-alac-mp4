@@ -193,7 +193,7 @@ Repeat the command for every track, changing only the start time, duration and o
 
 All resulting audio tracks must be encoded in **Apple Lossless (ALAC)**.
 
-When the Blu-ray audio uses a codec other than ALAC, FFmpeg decodes the source audio and encodes each selected track to ALAC. ALAC preserves the decoded PCM audio samples without loss during this conversion; it does not preserve the original compressed audio bitstream byte-for-byte.
+DVD and Blu-ray audio is stored in its original disc codec, not ALAC, so it must be decoded and encoded into ALAC. ALAC preserves the decoded PCM audio samples without loss during this conversion; it does not preserve the original compressed audio bitstream byte-for-byte.
 
 Do not create intermediate FLAC, WAV, AIFF, MP3 or AAC files. Do not encode a full album to ALAC and then encode the individual tracks from that ALAC file again.
 
