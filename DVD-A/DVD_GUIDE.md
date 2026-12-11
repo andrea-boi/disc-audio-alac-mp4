@@ -127,7 +127,7 @@ Example format:
 
 Use FFmpeg to extract the selected audio stream and split it into individual tracks according to the exact supplied timecodes.
 
-If the original DVD audio codec is different from ALAC, decode the original audio and encode each resulting track directly into ALAC.
+DVD and Blu-ray audio is stored in its original disc codec, not ALAC, so it must be decoded and encoded into ALAC.
 
 This is a lossless conversion that preserves the decoded PCM audio samples without loss of audio quality.
 
