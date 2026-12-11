@@ -6,11 +6,14 @@ The source can be either a Blu-ray ISO image or a Blu-ray folder structure (BDMV
 
 ## 1. Required tools
 
+The guide provides two alternative workflows: **Option A**, a manual Terminal workflow using FFmpeg and MP4Box commands, and **Option B**, an optional Python script that automates playlist interval detection, ALAC extraction and MP4Box remuxing. Choose one workflow; the manual procedure remains available independently of the script.
+
 You will need:
 
 - **FFmpeg built with `libbluray` support** – to open Blu-ray playlists, read the selected audio stream, split and encode the audio.
 - **GPAC / MP4Box** – to remux the resulting files and set the MP4 brands.
-- **A Blu-ray analysis tool** – to inspect the disc structure and identify the correct playlist, audio stream and timing information.
+- **A Blu-ray analysis tool** – to inspect the disc structure and identify the correct playlist, audio stream and timing information. For Option B, the script specifically uses the `bdinfo` command-line tool from [schnusch/bdinfo](https://github.com/schnusch/bdinfo).
+- **Python 3** – required only for Option B.
 
 ### Install Homebrew (if it is not already installed)
 
@@ -121,7 +124,9 @@ Project: https://github.com/agentjp/bdinfo-rs
 
 Project: https://github.com/tetrahydroc/BDInfoCLI
 
-These tools help identify playlists, clips and disc structure. They are analysis tools, not audio extractors.
+These tools help identify playlists, clips and disc structure. They are analysis tools, not audio extractors. The Python script described in Option B requires the separate `schnusch/bdinfo` command-line program; the GUI and other BDInfo implementations are not interchangeable with that dependency.
+
+For technical background on GPAC and its filter architecture, see the project publications: [GPAC](https://doi.org/10.1145/1291233.1291452) and [GPAC Filters](https://doi.org/10.1145/3339825.3394929).
 
 ## 2. Identify the correct playlist and exact timecodes
 
@@ -152,6 +157,10 @@ Replace `00001` with the actual playlist number (the numeric part of the `.mpls`
 A playlist may reference multiple M2TS clips. The `bluray:` input lets FFmpeg read the playlist as a continuous programme; do not use one individual M2TS clip as the source for the whole album unless you have confirmed that it contains the complete programme.
 
 Exact timecodes do not by themselves guarantee sample-exact cuts. Verify the resulting durations and listen to the beginning and end of every track, especially at transitions.
+
+## Option A – Manual workflow
+
+The following sections describe the manual procedure. They remain usable without Python or the `bdinfo` command-line tool.
 
 ## 3. Create each ALAC track directly from the Blu-ray source
 
@@ -286,7 +295,7 @@ Check all resulting files to ensure that:
 
 You can verify the major brand and compatible brands using **LosslessCut** by opening the file and inspecting its Metadata.
 
-## 8. LosslessCut – trimming audio without re-encoding
+## 9. LosslessCut – trimming audio without re-encoding
 
 If you need to remove a few seconds from the beginning or end of a track, you can use **LosslessCut**:
 
@@ -296,53 +305,100 @@ LosslessCut allows you to trim media without re-encoding the audio, preserving t
 
 **Important:** Use LosslessCut in lossless mode and make sure that audio streams are not re-encoded. Since lossless cutting operates on packet boundaries, the actual cut position may be constrained by the audio packet structure. Always verify the resulting duration and playback after trimming.
 
-## 9. AI Instructions
+## Option B – Automated workflow with Python
+
+This optional workflow uses the separate script [`bluray_extract.py`](bluray_extract.py) to read playlist intervals, identify the audio stream, create individual ALAC files with FFmpeg and remux them with MP4Box.
+
+### Current testing status and limitations
+
+**Tested so far:** the script has been run in `--dry-run` mode with a Blu-ray disc-root folder containing a `BDMV` directory. In that test it detected the playlist intervals and audio stream and printed the corresponding FFmpeg and MP4Box commands.
+
+**Not yet verified:** a complete automated extraction/remux run, ISO input, and other Blu-ray input layouts. The script currently accepts a disc-root folder containing `BDMV`; it does not accept an ISO image directly. Do not treat ISO support as available.
+
+### Requirements
+
+- Python 3.
+- FFmpeg with `libbluray` support, including `ffprobe`.
+- GPAC / MP4Box.
+- The `schnusch/bdinfo` command-line executable: https://github.com/schnusch/bdinfo
+
+The script's default location for `bdinfo` is `~/bdinfo/bdinfo`. If it is installed elsewhere, pass its path with `--bdinfo`.
+
+### Run the script
+
+Download `bluray_extract.py` from the repository and run it from Terminal. The first argument is the Blu-ray disc-root folder, which must contain `BDMV`.
+
+```bash
+python3 /path/to/bluray_extract.py "/path/to/disc_root" --dry-run
+```
+
+The dry run analyses the selected playlist, lists the audio streams and detected intervals, asks how many intervals are actual music tracks, and prints the commands without extracting audio. Review the list carefully: some playlists may include a short trailing interval that is not a musical track. Do not include such a tail in the track count.
+
+When the dry run is correct, run the script without `--dry-run`:
+
+```bash
+python3 /path/to/bluray_extract.py "/path/to/disc_root"
+```
+
+By default, the script uses playlist `00001`, writes to `./Blu-ray ALAC`, and looks for `bdinfo` at `~/bdinfo/bdinfo`. These can be changed with `--playlist`, `--output` and `--bdinfo`. Use `--help` to see all available options.
+
+You can also provide the number of musical tracks and titles explicitly:
+
+```bash
+python3 /path/to/bluray_extract.py "/path/to/disc_root" \
+  --playlist 00001 \
+  --output "/path/to/output" \
+  --tracks 5 \
+  --titles "Track One|Track Two|Track Three|Track Four|Track Five"
+```
+
+The script reads chapter boundaries as integer 90 kHz ticks and converts them to decimal seconds for FFmpeg. It detects the selected audio stream's PID and maps that stream explicitly. It does not force a sample rate or channel count: FFmpeg encodes the selected source stream to ALAC using its decoded audio properties.
+
+For each track, the script applies the FFmpeg options `-movflags use_metadata_tags`, `-movie_timescale 1000` and `-write_btrt 1`, then uses MP4Box with `-brand isom -rb "M4A " -ab iso2 -ab mp41` to remux the ALAC file. It does not create an intermediate full-album ALAC file.
+
+The script refuses to overwrite existing output files. Review the detected track count and titles before allowing extraction to proceed.
+
+**Important:** the 90 kHz playlist timebase does not, by itself, guarantee sample-exact boundaries at every audio sample rate. Verify the resulting durations and listen to the beginning and end of each track. A reference file may use a slightly different endpoint from a Blu-ray chapter boundary.
+
+## 10. AI Instructions
 
 Use ChatGPT or another AI assistant to generate the complete processing commands directly in the conversation.
 
-Provide the AI with:
+For **Option A**, provide the AI with:
 
 - The URL of this GitHub repository.
-- The local path to the Blu-ray ISO image or BDMV folder.
+- The local path to the Blu-ray source.
 - The selected playlist and the input method that exposes the complete playlist as one continuous programme.
 - The selected audio stream information.
 - The output folder.
 - The actual track titles.
 - The exact start timecodes and durations for every track.
 
-Ask the AI to generate **one complete, ready-to-run sequence of Terminal commands**, containing all the necessary FFmpeg and MP4Box operations.
+Ask the AI to generate one complete, ready-to-run sequence of Terminal commands containing all necessary FFmpeg and MP4Box operations. The AI must not silently guess the playlist, stream mapping, source path or track timings; it must ask for clarification if any of these are missing or ambiguous.
 
-The AI must:
+For **Option B**, ask the AI for help configuring or running the repository's `bluray_extract.py` script. Do not ask it to invent a replacement script or silently change the tested workflow.
 
-- Provide all commands directly in the conversation, in a single copyable code block.
-- Not create or require a Python (`.py`) file, shell script or other external file.
-- Allow the user to copy the entire code block and paste it directly into macOS Terminal.
+For either option, the AI must preserve the central requirements:
+
 - Create every individual track directly from the original selected Blu-ray source.
 - Encode each track to ALAC only once.
 - Never create an intermediate full-album ALAC file for subsequent splitting.
-- Use the exact supplied start timecodes and durations.
-- Use the correct selected playlist and audio stream; never guess or silently select an alternative.
 - Apply the validated FFmpeg muxer options together: `-movflags use_metadata_tags`, `-movie_timescale 1000` and `-write_btrt 1`.
 - Apply the MP4Box options: `-brand isom -rb "M4A " -ab iso2 -ab mp41`.
 - Use MP4Box only to remux the already-created ALAC tracks, without audio re-encoding.
-- Include error handling and stop if a command fails.
-- Leave the final files with the `.mp4` extension.
+- Verify the resulting files, durations, tags and playback.
 
-If the playlist input method, stream mapping, source path or any track timing information is missing or ambiguous, the AI must ask for clarification instead of inventing values or generating commands based on assumptions.
-
-The AI must also explain how to execute the commands and verify the resulting files.
-
-**Important:** The final `.mp4` to `.m4a` extension change must be performed manually in Finder. No further conversion or remuxing is required.
+**Important:** the final `.mp4` to `.m4a` extension change is a filename change only. No further audio conversion or remuxing is required.
 
 ## Summary
 
-1. Analyse the Blu-ray ISO or BDMV folder.
-2. Identify the correct playlist, complete programme input and audio stream.
-3. Determine the exact timecodes and durations for every track.
+1. Analyse the Blu-ray source and identify the correct playlist, complete programme input and audio stream.
+2. Determine the exact timecodes and durations for every track.
+3. Choose one of the two workflows: Option A (manual FFmpeg and MP4Box commands) or Option B (the separate Python script, currently tested in dry-run mode with a BDMV folder).
 4. Create each individual ALAC track directly from the original selected Blu-ray source, encoding it once.
 5. Verify the tracks.
 6. Remux each track with MP4Box using `-brand isom -rb "M4A " -ab iso2 -ab mp41`.
-7. Manually rename the resulting files from `.mp4` to `.m4a`.
+7. Rename the resulting files from `.mp4` to `.m4a` where required.
 8. Verify the final audio files.
 
 **The most critical requirements are using the complete correct playlist, applying accurate track timecodes, encoding each track to ALAC only once, and never re-encoding after the ALAC tracks have been created.**
