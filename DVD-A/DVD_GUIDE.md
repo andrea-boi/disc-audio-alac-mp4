@@ -127,15 +127,30 @@ Example format:
 
 Use FFmpeg to extract the selected audio stream and split it into individual tracks according to the exact supplied timecodes.
 
-DVD and Blu-ray audio is stored in its original disc codec, not ALAC, so it must be decoded and encoded into ALAC.
+DVD audio is stored in its original disc codec, not ALAC, so it must be decoded and encoded into ALAC. This is a lossless conversion that preserves the decoded PCM audio samples without loss of audio quality.
 
-This is a lossless conversion that preserves the decoded PCM audio samples without loss of audio quality.
+Preserve the original sample rate, channel configuration and bit depth whenever supported by the source and ALAC encoding. Do not force a fixed sample rate or channel count: let FFmpeg retain the selected source stream's properties unless a specific conversion is explicitly required.
 
-Preserve the original sample rate, channel configuration and bit depth whenever supported by the source and ALAC encoding.
+Avoid unnecessary intermediate audio conversions. Encode each track directly from the selected DVD title into ALAC in an MP4 container.
 
-Avoid unnecessary intermediate audio conversions.
+Example command (replace the stream index, timecodes and title with the values identified for the disc):
 
-Each resulting track must be saved as an MP4 file containing ALAC audio.
+```bash
+ffmpeg -hide_banner -y \\
+-i "DVD_Title.mkv" \\
+-ss HH:MM:SS.mmm \\
+-t HH:MM:SS.mmm \\
+-map 0:<audio_stream_index> \\
+-c:a alac \\
+-movflags use_metadata_tags \\
+-movie_timescale 1000 \\
+-write_btrt 1 \\
+-metadata title="[Actual Track Title]" \\
+-vn -sn -dn \\
+"01 - [Actual Track Title].mp4"
+```
+
+The three FFmpeg options above configure MP4 metadata/timing and bitrate information; they do not change the ALAC encoding into a lossy format. Keep the output as `.mp4`.
 
 ## 7. Remux the ALAC Tracks Using MP4Box
 
@@ -176,13 +191,11 @@ You can inspect the resulting files using MediaInfo, FFprobe or LosslessCut.
 
 ## 9. Final Filename Extension
 
-The remuxed files must retain the `.mp4` extension until the remuxing process is complete.
+The final files must retain the `.mp4` extension. Each file is an MP4 container containing ALAC audio.
 
-The final step must be performed manually in Finder: rename each resulting file from `.mp4` to `.m4a`.
+Do not rename the final files to `.m4a`: this workflow deliberately uses `.mp4` as the final extension for both DVD and Blu-ray outputs.
 
-This is only a filename extension change. It does not modify the audio or the container.
-
-No further audio conversion, re-encoding or remuxing is required.
+No further audio conversion, re-encoding or remuxing is required after the MP4Box step.
 
 ## 10. AI Instructions
 
@@ -214,7 +227,7 @@ The commands must:
 - Save the remuxed files with a temporary `_remuxed.mp4` suffix.
 - Include error handling and stop if a command fails.
 - Never invent missing information, approximate timecodes or silently select a different title or audio stream.
-- Leave the final files with the `.mp4` extension.
+- Leave the final files with the `.mp4` extension; do not rename them to `.m4a`.
 
 The AI must also provide clear instructions for copying and pasting the commands directly into macOS Terminal and verifying the resulting files.
 
